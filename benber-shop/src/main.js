@@ -70,7 +70,7 @@ function customerFullName(){
 function shell(content){
   app.innerHTML = `
     <header class="top">
-      <a class="brand" href="#" data-view="home">BENBER <i>SHOP</i></a>
+      <a class="brand" href="#" data-view="home"><small>בס״ד</small><span>BENBER <i>SHOP</i></span></a>
       <nav>
         <button data-view="prices">מחירון</button>
         <button data-view="hours">שעות פעילות</button>
@@ -105,11 +105,12 @@ function home(){
         ${user ? '' : '<button class="outline" data-view="register">פתיחת חשבון</button>'}
       </div>
     </section>
+    <div class="location-link">
+      <a href="https://waze.com/ul?q=%D7%90%D7%A8%D7%9C%D7%95%D7%96%D7%95%D7%A8%D7%95%D7%91%2054%20%D7%A8%D7%9E%D7%AA%20%D7%92%D7%9F&navigate=yes" target="_blank" rel="noopener noreferrer">נווט אלינו ב-Waze</a>
+    </div>
     <section class="urgent">
-      <div>
-        <h2>צריך לדבר איתנו?</h2>
-        <p>אפשר לשלוח הודעה דחופה גם בלי חשבון.</p>
-      </div>
+      <h2>צריך לדבר איתנו?</h2>
+      <p>אפשר לשלוח הודעה דחופה גם בלי חשבון.</p>
       <button class="outline" data-view="urgent">שליחת הודעה</button>
     </section>
   `);
