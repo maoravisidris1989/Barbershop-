@@ -146,21 +146,19 @@ function login(){
   shell(`
     <section class="panel narrow">
       <h1>התחברות</h1>
-      <button class="google" id="google">המשך עם Google</button>
-      <div class="or">או באמצעות דוא״ל</div>
+      <p class="muted">מתחברים באמצעות מספר הטלפון והסיסמה שבחרתם בהרשמה.</p>
       <form id="login">
-        <label>כתובת דוא״ל
-          <input name="email" type="email" required autocomplete="email">
+        <label>מספר טלפון ישראלי
+          <input name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="050-1234567">
         </label>
         <label>סיסמה
           <input name="password" type="password" required autocomplete="current-password">
         </label>
         <button class="gold full">התחברות</button>
       </form>
-      <p class="muted">עדיין אין לך חשבון? <a href="#" data-view="register">הרשמה</a></p>
+      <p class="muted">עדיין אין לך חשבון? <a href="#" data-view="register">פתיחת חשבון</a></p>
     </section>
   `);
-  document.querySelector('#google').onclick = googleLogin;
   document.querySelector('#login').onsubmit = loginSubmit;
 }
 
@@ -168,20 +166,18 @@ function register(){
   shell(`
     <section class="panel narrow">
       <h1>פתיחת חשבון</h1>
-      <button class="google" id="google">הרשמה עם Google</button>
-      <div class="or">או באמצעות דוא״ל</div>
+      <p class="muted">כמה פרטים קצרים ונוכל לקבוע לך תורים בקלות גם בפעם הבאה.</p>
       <form id="register">
-        <label>שם פרטי<input name="first" required autocomplete="given-name"></label>
-        <label>שם משפחה<input name="last" required autocomplete="family-name"></label>
-        <label>טלפון<input name="phone" required inputmode="tel" autocomplete="tel"></label>
-        <label>דוא״ל<input name="email" type="email" required autocomplete="email"></label>
-        <label>סיסמה<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+        <label>שם פרטי<input name="first" required autocomplete="given-name" maxlength="50"></label>
+        <label>שם משפחה<input name="last" required autocomplete="family-name" maxlength="60"></label>
+        <label>מספר טלפון ישראלי<input name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="050-1234567"></label>
+        <label>בחירת סיסמה<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
         <button class="gold full">יצירת חשבון</button>
       </form>
-      <p class="muted">אפשר לראות מחירון ושעות פעילות גם ללא הרשמה.</p>
+      <p class="muted">אין צורך בקוד SMS או באימות במייל. מחירון ושעות פעילות זמינים גם ללא הרשמה.</p>
+      <p class="muted">כבר יש לך חשבון? <a href="#" data-view="login">להתחברות</a></p>
     </section>
   `);
-  document.querySelector('#google').onclick = googleLogin;
   document.querySelector('#register').onsubmit = registerSubmit;
 }
 
@@ -194,44 +190,67 @@ async function googleLogin(){
   if(error) alert(error.message);
 }
 
+function normalizeIsraeliMobile(value){
+  const digits=String(value||'').replace(/[\\s().-]/g,'').replace(/\\+/g,'');
+  let local=digits;
+  if(local.startsWith('972')) local='0'+local.slice(3);
+  if(!/^05[0-9]{8}$/.test(local)){
+    throw new Error('יש להזין מספר נייד ישראלי תקין, לדוגמה 050-1234567.');
+  }
+  return '+972'+local.slice(1);
+}
+
 async function loginSubmit(e){
   e.preventDefault();
   if(!supabase) return configError();
   const f = new FormData(e.target);
+  let phone;
+  try{ phone=normalizeIsraeliMobile(f.get('phone')); }
+  catch(err){ return alert(err.message); }
   const {error} = await supabase.auth.signInWithPassword({
-    email:f.get('email'),
+    phone,
     password:f.get('password')
   });
-  if(error) alert(error.message);
+  if(error) alert('לא הצלחנו להתחבר. בדקו את מספר הטלפון והסיסמה.');
   else await refreshUser();
 }
 
 async function registerSubmit(e){
   e.preventDefault();
   if(!supabase) return configError();
-
   const f = new FormData(e.target);
+  let phone;
+  try{ phone=normalizeIsraeliMobile(f.get('phone')); }
+  catch(err){ return alert(err.message); }
+
+  const first=String(f.get('first')||'').trim();
+  const last=String(f.get('last')||'').trim();
+  if(!first||!last) return alert('יש למלא שם פרטי ושם משפחה.');
 
   const {data,error} = await supabase.auth.signUp({
-    email:f.get('email'),
+    phone,
     password:f.get('password'),
     options:{
       data:{
-        first_name:f.get('first'),
-        last_name:f.get('last'),
-        full_name:`${f.get('first')} ${f.get('last')}`,
-        phone:f.get('phone')
+        first_name:first,
+        last_name:last,
+        full_name:`${first} ${last}`,
+        phone
       }
     }
   });
 
-  if(error) return alert(error.message);
+  if(error){
+    const msg=String(error.message||'');
+    if(/already|registered|exists|unique/i.test(msg))
+      return alert('כבר קיים חשבון עם מספר הטלפון הזה. עברו להתחברות.');
+    return alert('לא ניתן ליצור חשבון כרגע. בדקו שהמספר תקין ונסו שוב.');
+  }
 
-  alert(data.session
-    ? 'החשבון נוצר בהצלחה'
-    : 'נשלח אליך מייל לאימות. לאחר האימות אפשר להתחבר.');
-
-  if(data.session) await refreshUser();
+  if(!data.session){
+    return alert('ההרשמה התקבלה, אבל נדרש שינוי קטן בהגדרות Supabase כדי לאפשר הרשמה בלי קוד SMS: יש להפעיל התחברות באמצעות טלפון ולכבות אישור טלפון. לאחר מכן נסו שוב.');
+  }
+  await refreshUser();
 }
 
 function configError(){
