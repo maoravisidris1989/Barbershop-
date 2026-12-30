@@ -244,7 +244,8 @@ async function registerSubmit(e){
     const msg=String(error.message||'');
     if(/already|registered|exists|unique/i.test(msg))
       return alert('כבר קיים חשבון עם מספר הטלפון הזה. עברו להתחברות.');
-    return alert('לא ניתן ליצור חשבון כרגע. בדקו שהמספר תקין ונסו שוב.');
+    console.error('Supabase signup error:',error);
+    return alert('שגיאה בהרשמה: '+msg);
   }
 
   if(!data.session){
