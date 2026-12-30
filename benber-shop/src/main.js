@@ -191,7 +191,7 @@ async function googleLogin(){
 }
 
 function normalizeIsraeliMobile(value){
-  const digits=String(value||'').replace(/[\\s().-]/g,'').replace(/\\+/g,'');
+  const digits=String(value||'').replace(/[\s().-]/g,'').replace(/\+/g,'');
   let local=digits;
   if(local.startsWith('972')) local='0'+local.slice(3);
   if(!/^05[0-9]{8}$/.test(local)){
