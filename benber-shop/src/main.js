@@ -105,12 +105,6 @@ function home(){
         ${user ? '' : '<button class="outline" data-view="register">פתיחת חשבון</button>'}
       </div>
     </section>
-    <section class="cards">
-      <article><h3>תספורת גבר + זקן</h3><b>100 ₪</b></article>
-      <article><h3>סידור זקן</h3><b>50 ₪</b></article>
-      <article><h3>תספורת ילד</h3><b>80 ₪</b></article>
-      <article><h3>שעווה</h3><b>10 ₪ לאזור</b></article>
-    </section>
     <section class="urgent">
       <div>
         <h2>צריך לדבר איתנו?</h2>
