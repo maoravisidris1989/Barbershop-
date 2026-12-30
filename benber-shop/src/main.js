@@ -146,7 +146,7 @@ function login(){
   shell(`
     <section class="panel narrow">
       <h1>התחברות</h1>
-      <p class="muted">מתחברים באמצעות מספר הטלפון והסיסמה שבחרתם בהרשמה.</p>
+      <p class="muted">מתחברים באמצעות מספר הטלפון והסיסמה שבחרתם בהרשמה. אין צורך ב-SMS או בכתובת אימייל.</p>
       <form id="login">
         <label>מספר טלפון ישראלי
           <input name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="050-1234567">
@@ -174,7 +174,7 @@ function register(){
         <label>בחירת סיסמה<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
         <button class="gold full">יצירת חשבון</button>
       </form>
-      <p class="muted">אין צורך בקוד SMS או באימות במייל. מחירון ושעות פעילות זמינים גם ללא הרשמה.</p>
+      <p class="muted">אין צורך בקוד SMS או בכתובת אימייל. מחירון ושעות פעילות זמינים גם ללא הרשמה.</p>
       <p class="muted">כבר יש לך חשבון? <a href="#" data-view="login">להתחברות</a></p>
     </section>
   `);
@@ -200,6 +200,12 @@ function normalizeIsraeliMobile(value){
   return '+972'+local.slice(1);
 }
 
+// Supabase Email Auth is used internally; customers only enter their Israeli mobile number.
+function authEmailFromPhone(phone){
+  const digits=String(phone||'').replace(/\\D/g,'');
+  return `phone-${digits}@login.benbershop.invalid`;
+}
+
 async function loginSubmit(e){
   e.preventDefault();
   if(!supabase) return configError();
@@ -208,7 +214,7 @@ async function loginSubmit(e){
   try{ phone=normalizeIsraeliMobile(f.get('phone')); }
   catch(err){ return alert(err.message); }
   const {error} = await supabase.auth.signInWithPassword({
-    phone,
+    email:authEmailFromPhone(phone),
     password:f.get('password')
   });
   if(error) alert('לא הצלחנו להתחבר. בדקו את מספר הטלפון והסיסמה.');
@@ -225,11 +231,13 @@ async function registerSubmit(e){
 
   const first=String(f.get('first')||'').trim();
   const last=String(f.get('last')||'').trim();
+  const password=String(f.get('password')||'');
   if(!first||!last) return alert('יש למלא שם פרטי ושם משפחה.');
+  if(password.length<8) return alert('הסיסמה חייבת להכיל לפחות 8 תווים.');
 
   const {data,error} = await supabase.auth.signUp({
-    phone,
-    password:f.get('password'),
+    email:authEmailFromPhone(phone),
+    password,
     options:{
       data:{
         first_name:first,
@@ -249,7 +257,7 @@ async function registerSubmit(e){
   }
 
   if(!data.session){
-    return alert('ההרשמה התקבלה, אבל נדרש שינוי קטן בהגדרות Supabase כדי לאפשר הרשמה בלי קוד SMS: יש להפעיל התחברות באמצעות טלפון ולכבות אישור טלפון. לאחר מכן נסו שוב.');
+    return alert('החשבון נוצר, אבל Supabase עדיין דורש אישור אימייל. צריך לכבות Confirm email בהגדרות Authentication של Supabase כדי לאפשר כניסה ללא אימות.');
   }
   await refreshUser();
 }
