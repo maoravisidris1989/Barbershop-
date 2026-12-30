@@ -38,20 +38,18 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({
 }[c]));
 
 function customerFirstName(){
-  if(profile?.full_name){
-    return profile.full_name.trim().split(/\s+/)[0];
-  }
-  return user?.user_metadata?.first_name ||
+  return profile?.first_name ||
+    profile?.full_name?.trim().split(/\s+/)[0] ||
+    user?.user_metadata?.first_name ||
     user?.user_metadata?.given_name ||
     user?.user_metadata?.name?.split(' ')[0] ||
     user?.user_metadata?.full_name?.split(' ')[0] || '';
 }
 
 function customerLastName(){
-  if(profile?.full_name){
-    return profile.full_name.trim().split(/\s+/).slice(1).join(' ');
-  }
-  return user?.user_metadata?.last_name ||
+  return profile?.last_name ||
+    profile?.full_name?.trim().split(/\s+/).slice(1).join(' ') ||
+    user?.user_metadata?.last_name ||
     user?.user_metadata?.family_name ||
     user?.user_metadata?.full_name?.trim().split(/\s+/).slice(1).join(' ') || '';
 }
@@ -63,9 +61,9 @@ function customerPhone(){
 }
 
 function customerFullName(){
-  return profile?.full_name ||
+  return [customerFirstName(),customerLastName()].filter(Boolean).join(' ') ||
+    profile?.full_name ||
     user?.user_metadata?.full_name ||
-    [customerFirstName(),customerLastName()].filter(Boolean).join(' ') ||
     user?.email || '';
 }
 
@@ -574,7 +572,7 @@ async function refreshUser(){
     const {data,error:profileError} = await supabase
       .from('profiles')
       .select('*')
-      .eq('user_id',user.id)
+      .eq('id',user.id)
       .maybeSingle();
 
     if(profileError){
