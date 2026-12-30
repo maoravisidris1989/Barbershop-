@@ -617,6 +617,7 @@ function show(v){
     login,
     register,
     booking,
+    book:booking,
     urgent,
     my:myArea
   }[v]||home)();
