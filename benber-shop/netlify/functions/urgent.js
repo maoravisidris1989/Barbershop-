@@ -1,0 +1,2 @@
+import {headers,reply,readBody,gas} from './_shared.js';
+export default async req=>{if(req.method==='OPTIONS')return new Response(null,{headers});if(req.method!=='POST')return reply(405,{error:'Method not allowed'});try{const b=await readBody(req);if(!b.name?.trim()||!b.phone?.trim()||!b.message?.trim())throw new Error('יש למלא את כל השדות.');await gas('urgentMessage',{name:b.name,phone:b.phone,message:b.message});return reply(200,{ok:true});}catch(e){return reply(400,{error:e.message});}};

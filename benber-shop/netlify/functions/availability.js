@@ -1,0 +1,2 @@
+import {headers,reply,readBody,gas} from './_shared.js';
+export default async req=>{if(req.method==='OPTIONS')return new Response(null,{headers});if(req.method!=='POST')return reply(405,{error:'Method not allowed'});try{const b=await readBody(req);return reply(200,await gas('availability',{date:b.date||null,duration:Number(b.duration||15),days:Number(b.days||7)}));}catch(e){return reply(400,{error:e.message});}};
