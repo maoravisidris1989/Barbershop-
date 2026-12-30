@@ -599,11 +599,21 @@ function show(v){
   }[v]||home)();
 }
 
+// מציגים את מסך הבית מיד כדי שחיבור איטי ל-Supabase
+// לא ישאיר את האתר על מסך שחור.
+home();
+
 if(supabase){
   supabase.auth.onAuthStateChange(()=>{
-    setTimeout(refreshUser,0);
+    setTimeout(()=>{
+      refreshUser().catch(error=>{
+        console.error('שגיאה בטעינת המשתמש:',error);
+      });
+    },0);
   });
-  refreshUser();
-}else{
-  home();
+
+  refreshUser().catch(error=>{
+    console.error('שגיאה באתחול ההתחברות:',error);
+    // מסך הבית כבר מוצג; ממשיכים לאפשר גלישה ציבורית.
+  });
 }
